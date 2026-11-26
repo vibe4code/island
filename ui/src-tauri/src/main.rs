@@ -1175,9 +1175,11 @@ fn main() {
             keepawake::spawn(app.handle().clone());
             replay::apply(app.handle());
             quickshare::apply(app.handle());
-            if let Err(e) = autostart::apply() {
-                eprintln!("autostart: {e}");
-            }
+            std::thread::spawn(|| {
+                if let Err(e) = autostart::apply() {
+                    eprintln!("autostart: {e}");
+                }
+            });
             wellbeing::spawn(app.handle().clone());
             reminders::spawn(app.handle().clone());
             calendar::spawn(app.handle().clone());
