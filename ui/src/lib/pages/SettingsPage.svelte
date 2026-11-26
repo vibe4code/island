@@ -186,6 +186,7 @@
           {/each}
         </div>
       </div>
+      {@render sw("autostart", t("Mit Windows starten", "Start with Windows"), t("Island startet nach der Anmeldung automatisch", "Island starts automatically when you sign in"))}
       <div class="grid two">
         {@render text("wetter_ort", t("Wetter-Ort", "Weather location"), t("z. B. Berlin", "e.g. London"))}
         {@render text("kalender_ics", t("Kalender (iCal-Link)", "Calendar (iCal link)"), "https://…/basic.ics")}

@@ -22,6 +22,8 @@ pub fn defaults() -> Value {
     json!({
         // UI language: "auto" (like Windows), "de" or "en"
         "sprache": "auto",
+        // Start with Windows (HKCU Run entry, see autostart.rs)
+        "autostart": true,
         // Energy
         "strompreis_cent": 35.0,
         "grundlast_watt": 60.0,

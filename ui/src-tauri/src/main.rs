@@ -4,6 +4,7 @@
 #[macro_use]
 mod i18n;
 mod audio;
+mod autostart;
 mod browser;
 mod calendar;
 mod capture;
@@ -533,6 +534,9 @@ fn settings_set(app: AppHandle, key: String, value: serde_json::Value) -> Result
     }
     if key == "quickshare_aktiv" || key == "quickshare_name" {
         quickshare::apply(&app);
+    }
+    if key == "autostart" {
+        autostart::apply()?;
     }
     if key == "sprache" {
         i18n::reload();
@@ -1171,6 +1175,9 @@ fn main() {
             keepawake::spawn(app.handle().clone());
             replay::apply(app.handle());
             quickshare::apply(app.handle());
+            if let Err(e) = autostart::apply() {
+                eprintln!("autostart: {e}");
+            }
             wellbeing::spawn(app.handle().clone());
             reminders::spawn(app.handle().clone());
             calendar::spawn(app.handle().clone());
