@@ -1,0 +1,30 @@
+[package]
+name = "island-core"
+description = "Island background service: collects metrics and serves them over a named pipe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "island-core"
+path = "src/main.rs"
+
+[dependencies]
+island-proto.workspace = true
+island-collectors.workspace = true
+island-rules.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-service.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+] }

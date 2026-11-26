@@ -1,0 +1,11 @@
+[package]
+name = "island-rules"
+description = "Threshold rules with duration and hysteresis, configured in TOML"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+island-proto.workspace = true
+serde.workspace = true
+toml = "0.9"

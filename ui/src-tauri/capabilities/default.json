@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Rechte der Insel: nur Events empfangen und eigene Befehle aufrufen",
+  "windows": ["island", "snip-*", "recframe"],
+  "permissions": ["core:event:default"]
+}

@@ -1,0 +1,7 @@
+/target
+node_modules/
+/ui/dist
+/ui/src-tauri/gen
+*.log
+sensors/**/bin/
+sensors/**/obj/

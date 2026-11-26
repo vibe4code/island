@@ -1,0 +1,137 @@
+# Island – alert rules
+#
+# This file is created on first start and never overwritten afterwards.
+# Changes are picked up automatically after a few seconds.
+#
+# Fields:
+#   id        unique name
+#   when      "<metric> <op> <number>", combine several with " and "
+#             op: >  >=  <  <=
+#   for       how long the condition must hold (500ms, 30s, 2m, 1h)
+#   clear     the alert only goes away once the value crosses this limit
+#             again (hysteresis against flicker). Default: threshold
+#   severity  info | warning | critical
+#   title     heading       – placeholders {value}, {entity}
+#   message   detail line   – placeholders {value}, {entity}
+#   enabled   false turns a rule off
+#
+# Metrics:
+#   cpu.usage_pct  cpu.temp_c  cpu.power_w  cpu.perf_limit_pct
+#   gpu.usage_pct  gpu.temp_c  gpu.hotspot_c  gpu.power_w  gpu.vram_pct
+#   ram.used_pct
+#   drive.temp_c  drive.life_pct
+#   volume.free_pct  volume.free_gb
+#   battery.health_pct  battery.charge_pct
+#   net.rx_mbps  net.tx_mbps
+
+# --- CPU -------------------------------------------------------------------
+
+[[rule]]
+id = "cpu_hot"
+when = "cpu.temp_c > 90"
+for = "20s"
+clear = 85
+severity = "warning"
+title = "CPU {value} °C"
+message = "Processor is running very hot"
+
+[[rule]]
+id = "cpu_critical"
+when = "cpu.temp_c > 97"
+for = "5s"
+clear = 90
+severity = "critical"
+title = "CPU {value} °C – critical"
+message = "Processor at its temperature limit, check cooling"
+
+[[rule]]
+id = "cpu_throttling"
+when = "cpu.perf_limit_pct < 85 and cpu.usage_pct > 60"
+for = "30s"
+clear = 95
+severity = "warning"
+title = "CPU throttling"
+message = "Performance limited to {value} % – heat or power limit"
+
+# --- GPU -------------------------------------------------------------------
+
+[[rule]]
+id = "gpu_hot"
+when = "gpu.temp_c > 85"
+for = "30s"
+clear = 80
+severity = "warning"
+title = "GPU {value} °C"
+message = "{entity} is getting hot"
+
+[[rule]]
+id = "gpu_hotspot"
+when = "gpu.hotspot_c > 105"
+for = "10s"
+clear = 98
+severity = "critical"
+title = "GPU hotspot {value} °C"
+message = "{entity} is overheating"
+
+[[rule]]
+id = "vram_full"
+when = "gpu.vram_pct > 95"
+for = "1m"
+clear = 90
+severity = "info"
+title = "Video memory {value} % full"
+message = "{entity} – games may stutter"
+
+# --- Memory and storage ----------------------------------------------------
+
+[[rule]]
+id = "ram_full"
+when = "ram.used_pct > 92"
+for = "1m"
+clear = 85
+severity = "warning"
+title = "Memory {value} % used"
+message = "Windows will soon start paging to disk"
+
+[[rule]]
+id = "volume_full"
+when = "volume.free_pct < 10"
+clear = 12
+severity = "warning"
+title = "Drive {entity} almost full"
+message = "Only {value} % free"
+
+[[rule]]
+id = "volume_critical"
+when = "volume.free_gb < 5"
+clear = 8
+severity = "critical"
+title = "Drive {entity} full"
+message = "Only {value} GB free – programs may crash"
+
+[[rule]]
+id = "drive_hot"
+when = "drive.temp_c > 70"
+for = "1m"
+clear = 62
+severity = "warning"
+title = "SSD {value} °C"
+message = "{entity} is getting hot and may throttle"
+
+[[rule]]
+id = "drive_worn"
+when = "drive.life_pct < 10"
+clear = 12
+severity = "critical"
+title = "SSD almost worn out"
+message = "{entity}: only {value} % life left – make a backup"
+
+# --- Laptop ----------------------------------------------------------------
+
+[[rule]]
+id = "battery_worn"
+when = "battery.health_pct < 70"
+clear = 72
+severity = "info"
+title = "Battery at {value} % capacity"
+message = "The battery has degraded noticeably"

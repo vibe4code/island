@@ -1,0 +1,266 @@
+/* Design „Midnight Pill“ – see docs/design-reference.png */
+:root {
+  --bg: #000000;
+  --edge: rgba(255, 255, 255, 0.08);
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.62);
+  --text-faint: rgba(255, 255, 255, 0.42);
+  --track: rgba(255, 255, 255, 0.06);
+  --ok: #34c759;
+  --warn: #ff9f0a;
+  --crit: #ff453a;
+  --info: #0a84ff;
+  --idle: rgba(255, 255, 255, 0.35);
+  --claude: #d97757;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  /* Type scale */
+  --fs-caption: 10px;
+  --fs-small: 11px;
+  --fs-body: 12px;
+  --fs-title: 14px;
+  --fs-big: 22px;
+  --fs-hero: 28px;
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  /* Radii */
+  --r-pill: 999px;
+  --r-card: 12px;
+  --r-field: 9px;
+  color-scheme: dark;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* The window itself is invisible; only the island is drawn. */
+  background: transparent;
+}
+
+body {
+  font-family: var(--font-text);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Keyboard focus is visible; mouse focus stays quiet. */
+input:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+button:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline-offset: 1px;
+}
+
+/* Thin scrollbars (no global scrollbar-width – it would switch these rules off). */
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* ---- shared building blocks for pages and panels ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  flex: none;
+  box-sizing: border-box;
+  transition:
+    background 120ms,
+    transform 120ms,
+    filter 120ms;
+}
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.btn.sm {
+  height: 22px;
+  border-radius: 11px;
+  padding: 0 9px;
+}
+.btn.primary {
+  background: #fff;
+  color: #000;
+}
+.btn.primary:hover:not(:disabled) {
+  background: #fff;
+  filter: brightness(0.88);
+}
+.btn.danger {
+  background: var(--crit);
+  color: #fff;
+}
+.btn.danger:hover:not(:disabled) {
+  background: var(--crit);
+  filter: brightness(0.9);
+}
+/* Claude orange – only for Claude things. */
+.btn.claude,
+.iconbtn.claude {
+  background: rgba(217, 119, 87, 0.22);
+  color: #f3b8a3;
+}
+.btn.claude:hover:not(:disabled),
+.iconbtn.claude:hover:not(:disabled) {
+  background: rgba(217, 119, 87, 0.36);
+}
+.iconbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  flex: none;
+  box-sizing: border-box;
+  transition:
+    background 120ms,
+    transform 120ms;
+}
+.iconbtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+}
+.iconbtn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.iconbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.iconbtn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.empty {
+  font-size: var(--fs-small);
+  color: var(--text-dim);
+  text-align: center;
+}
+.field {
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--r-field);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  color-scheme: dark;
+}
+.field::placeholder {
+  color: var(--text-faint);
+}
+/* Segment switch (like Ablage: Verlauf / Regal). */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.08);
+  flex: none;
+}
+.seg > button {
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 120ms,
+    color 120ms;
+}
+.seg > button:hover {
+  color: var(--text);
+}
+.seg > button.on,
+.seg > button[aria-selected="true"],
+.seg > button[aria-pressed="true"] {
+  background: #fff;
+  color: #000;
+}
+.scrollfade {
+  overflow-y: auto;
+  padding-right: 6px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 16px), transparent);
+}

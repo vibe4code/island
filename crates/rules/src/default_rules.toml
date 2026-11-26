@@ -1,0 +1,137 @@
+# Island – Regeln für Meldungen
+#
+# Diese Datei wird beim ersten Start angelegt und danach nie überschrieben.
+# Änderungen werden nach ein paar Sekunden automatisch übernommen.
+#
+# Felder:
+#   id        eindeutiger Name
+#   when      "<metrik> <op> <zahl>", mehrere mit " and " verknüpfbar
+#             op: >  >=  <  <=
+#   for       wie lange die Bedingung gelten muss (500ms, 30s, 2m, 1h)
+#   clear     Meldung erlischt erst, wenn der Wert diese Grenze wieder
+#             überschreitet (Hysterese gegen Flackern). Standard: Schwelle
+#   severity  info | warning | critical
+#   title     Überschrift   – Platzhalter {value}, {entity}
+#   message   Detailzeile   – Platzhalter {value}, {entity}
+#   enabled   false schaltet eine Regel ab
+#
+# Metriken:
+#   cpu.usage_pct  cpu.temp_c  cpu.power_w  cpu.perf_limit_pct
+#   gpu.usage_pct  gpu.temp_c  gpu.hotspot_c  gpu.power_w  gpu.vram_pct
+#   ram.used_pct
+#   drive.temp_c  drive.life_pct
+#   volume.free_pct  volume.free_gb
+#   battery.health_pct  battery.charge_pct
+#   net.rx_mbps  net.tx_mbps
+
+# --- CPU -------------------------------------------------------------------
+
+[[rule]]
+id = "cpu_hot"
+when = "cpu.temp_c > 90"
+for = "20s"
+clear = 85
+severity = "warning"
+title = "CPU {value} °C"
+message = "Prozessor läuft sehr heiß"
+
+[[rule]]
+id = "cpu_critical"
+when = "cpu.temp_c > 97"
+for = "5s"
+clear = 90
+severity = "critical"
+title = "CPU {value} °C – kritisch"
+message = "Prozessor am Temperaturlimit, Kühlung prüfen"
+
+[[rule]]
+id = "cpu_throttling"
+when = "cpu.perf_limit_pct < 85 and cpu.usage_pct > 60"
+for = "30s"
+clear = 95
+severity = "warning"
+title = "CPU drosselt"
+message = "Leistung auf {value} % begrenzt – Hitze oder Energielimit"
+
+# --- GPU -------------------------------------------------------------------
+
+[[rule]]
+id = "gpu_hot"
+when = "gpu.temp_c > 85"
+for = "30s"
+clear = 80
+severity = "warning"
+title = "GPU {value} °C"
+message = "{entity} wird heiß"
+
+[[rule]]
+id = "gpu_hotspot"
+when = "gpu.hotspot_c > 105"
+for = "10s"
+clear = 98
+severity = "critical"
+title = "GPU-Hotspot {value} °C"
+message = "{entity} überhitzt"
+
+[[rule]]
+id = "vram_full"
+when = "gpu.vram_pct > 95"
+for = "1m"
+clear = 90
+severity = "info"
+title = "Grafikspeicher {value} % voll"
+message = "{entity} – Spiele können ruckeln"
+
+# --- Speicher --------------------------------------------------------------
+
+[[rule]]
+id = "ram_full"
+when = "ram.used_pct > 92"
+for = "1m"
+clear = 85
+severity = "warning"
+title = "Arbeitsspeicher {value} % belegt"
+message = "Windows lagert bald auf die Platte aus"
+
+[[rule]]
+id = "volume_full"
+when = "volume.free_pct < 10"
+clear = 12
+severity = "warning"
+title = "Laufwerk {entity} fast voll"
+message = "Nur noch {value} % frei"
+
+[[rule]]
+id = "volume_critical"
+when = "volume.free_gb < 5"
+clear = 8
+severity = "critical"
+title = "Laufwerk {entity} voll"
+message = "Nur noch {value} GB frei – Programme können abstürzen"
+
+[[rule]]
+id = "drive_hot"
+when = "drive.temp_c > 70"
+for = "1m"
+clear = 62
+severity = "warning"
+title = "SSD {value} °C"
+message = "{entity} wird heiß und drosselt eventuell"
+
+[[rule]]
+id = "drive_worn"
+when = "drive.life_pct < 10"
+clear = 12
+severity = "critical"
+title = "SSD fast verbraucht"
+message = "{entity}: nur noch {value} % Lebensdauer – Backup machen"
+
+# --- Laptop ----------------------------------------------------------------
+
+[[rule]]
+id = "battery_worn"
+when = "battery.health_pct < 70"
+clear = 72
+severity = "info"
+title = "Akku bei {value} % Kapazität"
+message = "Der Akku hat deutlich nachgelassen"
